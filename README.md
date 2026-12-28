@@ -46,6 +46,9 @@ The data files are not included in full: download the source datasets as describ
 | round14_unconditional.py, round14b_unconditional.py | Re-executions of the main and adaptive experiments storing every post-attack prediction (unconditional post-attack recall) |
 | round14_summarise.py | Unconditional and selective post-attack recall with domain-clustered intervals |
 | round14c_guard_compare.py, uts39_hr.js | Controlled guard comparison (5 rules x 2 host representations) with a Script_Extensions-based UTS #39 restriction-level baseline (Node.js/ICU) |
+| round15_fresh.py | Kaggle-trained detectors on currently active phishing URLs (Phishing.Database snapshot, 26 Dec 2026) |
+| round15b_uts39_full.py | Guard comparison extended with the full UTS #39 profile (identifier profile; unicode/IdentifierStatus-17.0.0.txt) |
+| round15c_prevalence.py | How often the obfuscation families that P inverts occur in active phishing URLs |
 | REPRODUCTION_PROTOCOL.md | Protocol and report template for an independent third-party reproduction (not yet performed) |
 | ENVIRONMENT.md / requirements.txt | Exact versions, data sources, run order and wall times |
 | charcnn.py | Character-level CNN (NumPy only) |

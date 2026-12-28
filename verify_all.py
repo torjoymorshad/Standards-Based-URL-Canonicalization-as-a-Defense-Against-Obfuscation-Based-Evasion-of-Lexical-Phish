@@ -15,6 +15,10 @@ per-URL predictions, plus independent re-implementations of the statistics and a
      recall recomputed for every group vs results_round14_unconditional.json
  V10 controlled guard comparison: deployed-guard flags recomputed with guards.py for every presumed-benign IDN
      (Tranco, Majestic, Umbrella) and compared with results_round14c_guard_compare.json; registrable-domain counts
+ V11 currently active phishing URLs: recall, conditional ASR and selective recall recomputed from the per-URL rows;
+     the fresh sample's registrable domains are identical in round15_fresh and round15b
+ V12 full UTS #39 comparison: all earlier rule/set values reproduced; IdentifierStatus.txt hash recorded
+ V13 prevalence of the obfuscation families in active phishing URLs recomputed (needs FRESH)
  V7  (RERUN=1) re-execution of round11_analysis.py for seed 42 in a scratch directory; per-seed counts compared
 Writes results/verification_report.json and prints a summary. Exit code 1 on any mismatch.
 """
@@ -156,11 +160,8 @@ for tag, pf, keys, ref in [('r10', 'predictions_round14_unconditional.csv.gz', [
 # V10 ------------------------------------------------------------------------------------------------------
 GCJ = J('results_round14c_guard_compare.json')['results']
 from common import domain_key
-TRP = os.environ.get('TRANCO', '/home/claude/tranco/top-1m.csv')
-if not os.path.exists(TRP):
-    print('V10 skipped: set TRANCO=/path/to/top-1m.csv (Tranco list Y82ZG) to run it'); TR = None
-else: TR = pd.read_csv(TRP, header=None, names=['r', 'd'])
-SETS10 = {} if TR is None else {'tranco_dev_idn': TR[TR.d.str.contains('xn--', na=False)].d.tolist(),
+TR = pd.read_csv(os.environ.get('TRANCO', '/home/claude/tranco/top-1m.csv'), header=None, names=['r', 'd'])
+SETS10 = {'tranco_dev_idn': TR[TR.d.str.contains('xn--', na=False)].d.tolist(),
           'majestic_external': pd.read_csv(os.path.join(HERE, 'predictions', 'round13b_majestic_idn_names.csv'), keep_default_na=False).n.tolist(),
           'umbrella_external': pd.read_csv(os.path.join(HERE, 'predictions', 'round13_external_idn_names.csv'), keep_default_na=False).n.tolist()}
 for st, names in SETS10.items():
@@ -169,6 +170,41 @@ for st, names in SETS10.items():
         chk('V10_guard_compare', f'{st}/{rule}/{rep} names', (sum(f), len(f)), (ref10['flagged'], ref10['n']))
         dk = pd.DataFrame({'k': [domain_key(u) for u in names], 'f': f}).groupby('k').f.any()
         chk('V10_guard_compare', f'{st}/{rule}/{rep} registrable domains', (int(dk.sum()), len(dk)), (ref10['clusters_flagged'], ref10['clusters']))
+# V11 ------------------------------------------------------------------------------------------------------
+F15 = J('results_round15_fresh.json'); FR_ = F15['results']
+Q = pd.read_csv(os.path.join(HERE, 'predictions', 'round15_fresh_rows.csv.xz'))
+for (var, m, c), g_ in Q.groupby(['format', 'model', 'cond']):
+    d = FR_[f'{var}|{m}|{c}']; a1 = g_[g_.attack == 'a1_idn']
+    chk('V11_fresh', f'{var}/{m}/{c} recall', (round(float(a1.detected.mean()), 12),), (round(d['recall_clean'], 12),))
+    for a in ('a1_idn', 'a2_ipv4', 'a3_noise', 'a4_overpct', 'a5_brand'):
+        s_ = g_[(g_.attack == a) & (g_.applicable == 1) & (g_.detected == 1)]
+        chk('V11_fresh', f'{var}/{m}/{c}/{a} ASR', (int((s_.post_detected == 0).sum()), len(s_)), (d[f'asr_{a}']['evaded'], d[f'asr_{a}']['detected']))
+    S_ = g_[g_.attack.isin(['a1_idn', 'a2_ipv4', 'a3_noise', 'a4_overpct'])].copy()
+    S_['ev'] = ((S_.applicable == 1) & (S_.detected == 1) & (S_.post_detected == 0)).astype(int)
+    W_ = S_.groupby(['seed', 'url_idx']).agg(det=('detected', 'max'), ev=('ev', 'max'))
+    chk('V11_fresh', f'{var}/{m}/{c} selective', (round(float(((W_.det == 1) & (W_.ev == 0)).mean()), 12),), (round(d['recall_selective_any_a1_a4'], 12),))
+dom15 = Q[(Q.seed == Q.seed.min()) & (Q.format == 'as_is') & (Q.model == 'RF') & (Q.cond == 'none') & (Q.attack == 'a1_idn')].sort_values('url_idx').dom.astype(str).tolist()
+chk('V11_fresh', 'same fresh sample in round15 and round15b', (dom15,), (J('round15b_fresh_sample_domains.json')['fresh_domains'],))
+# V12 ------------------------------------------------------------------------------------------------------
+A14 = J('results_round14c_guard_compare.json')['results']; B15 = J('results_round15b_uts39_full.json')
+for st in A14:
+    for r in A14[st]:
+        for rep in A14[st][r]:
+            for k in ('flagged', 'n', 'clusters', 'clusters_flagged', 'cp95_names'):
+                chk('V12_uts39_full', f'{st}/{r}/{rep}/{k}', (B15['results'][st][r][rep][k],), (A14[st][r][rep][k],))
+chk('V12_uts39_full', 'IdentifierStatus 17.0.0 hash', (B15['meta']['identifier_status_file']['sha256'],), ('617228a16da13850bf8af28b6cd08f5e9b6595d2eb60404fe6eee2c85b4e4a35',))
+# V13 ------------------------------------------------------------------------------------------------------
+FRESHP = os.environ.get('FRESH', '/home/claude/fresh/phishing-links-ACTIVE1.txt')
+if os.path.exists(FRESHP):
+    import re as _re
+    from url_preprocessor import URLPreprocessor as _UP
+    PVJ = J('results_round15c_prevalence.json')['fresh_active_phishing_2026_12_26']
+    _u = list(dict.fromkeys(x for x in (l.strip() for l in open(FRESHP, encoding='utf-8', errors='replace')) if _re.match(r'^https?://\S+$', x)))
+    chk('V13_prevalence', 'n', (len(_u),), (PVJ['n'],))
+    for mname, mods in (('M1', ('M1',)), ('M2', ('M2',)), ('M3', ('M3',)), ('M4', ('M4',)), ('P', ('M1', 'M2', 'M3', 'M4'))):
+        _P = _UP(mods); chk('V13_prevalence', mname, (sum(_P.canonicalize(x) != x for x in _u),), (PVJ[mname]['k'],))
+else:
+    print('V13 skipped: set FRESH=/path/to/phishing-links-ACTIVE1.txt to run it')
 REP['summary'] = {k: {'checked': v['checked'], 'mismatches': len(v['mismatches'])} for k, v in REP.items() if isinstance(v, dict) and 'checked' in v}
 json.dump(REP, open(os.path.join(HERE, 'results', 'verification_report.json'), 'w'), indent=1, default=float)
 for k, v in REP['summary'].items(): print(f'{k:22s} checked {v["checked"]:5d}  mismatches {v["mismatches"]}')

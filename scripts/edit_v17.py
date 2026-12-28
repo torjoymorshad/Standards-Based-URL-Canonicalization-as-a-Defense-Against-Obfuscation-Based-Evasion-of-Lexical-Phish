@@ -1,0 +1,69 @@
+"""Patch build_v17.py (copy of build_v16.py) for Version 17: full UTS #39 baseline, temporal validation on currently
+active phishing URLs, prevalence of the obfuscation families, shorter abstract."""
+s = open('/home/claude/v9/build_v17.py').read()
+def rp(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:110]); s = s.replace(a, b)
+
+rp("DST = '/home/claude/v9/unpacked_v16'", "DST = '/home/claude/v9/unpacked_v17'")
+rp("GC = json.load(open('/home/claude/v9/results/results_round14c_guard_compare.json'))", """GC = json.load(open('/home/claude/v9/results/results_round15b_uts39_full.json')); GCR = GC['results']
+FR15 = json.load(open('/home/claude/v9/results/results_round15_fresh.json')); FRM = FR15['meta']; FRR = FR15['results']
+PV = json.load(open('/home/claude/v9/results/results_round15c_prevalence.json'))
+def fr(var, m, c): return FRR[f'{var}|{m}|{c}']
+def pv(st, k): return PV[st][k]
+GC_ = None""")
+
+# ---------------------------------------------------------------- 5.8: full UTS #39 baseline
+rp("HR does not apply identifier profiles, whose data file is not available in our environment, so it is closer to the standard but still not fully conforming. **HR+L** adds G3\\'s custom Latin rule to HR.",
+   "**HR+L** adds G3\\'s custom Latin rule to HR. **UTS39** adds to HR the identifier profile of UTS #39 (every character must have Identifier_Status = Allowed in the Unicode 17.0.0 data file IdentifierStatus.txt; round15b_uts39_full.py), so it implements the restriction level, mixed-number detection and the General Security Profile of the standard; only whole-script confusable detection is not implemented.")
+# ---------------------------------------------------------------- 6.10 controlled comparison
+rp("which neither mixed-script detection nor the restriction level of UTS #39 provides.')",
+   "which neither mixed-script detection nor the restriction level of UTS #39 provides. The complete UTS39 check, which adds the standard\\'s identifier profile, flags exactly the same {gcp(\"attack_a1A_adaptive\", \"UTS39\", \"unfolded\"):.1f}% of the α1A variants as G3 and flags {gcv(\"tranco_dev_idn\", \"UTS39\", \"unfolded\")[\"flagged\"]} Tranco, {gcv(\"majestic_external\", \"UTS39\", \"unfolded\")[\"flagged\"]} Majestic and {gcv(\"umbrella_external\", \"UTS39\", \"unfolded\")[\"flagged\"]} Umbrella names (G3: {gcv(\"tranco_dev_idn\", \"G3\", \"unfolded\")[\"flagged\"]}, {gcv(\"majestic_external\", \"G3\", \"unfolded\")[\"flagged\"]} and {gcv(\"umbrella_external\", \"G3\", \"unfolded\")[\"flagged\"]}): G3\\'s custom Latin rule closely approximates the identifier profile, and a fully standards-based guard is a practical alternative.')")
+rp("for r in ('G1', 'G2', 'G3', 'HR', 'HR+L'):", "for r in ('G1', 'G2', 'G3', 'HR', 'HR+L', 'UTS39'):")
+rp("HR = UTS #39 restriction level from Script_Extensions (ICU, Unicode 17.0) with mixed-number detection, without identifier profiles; HR+L = HR plus G3\\'s Latin rule (round14c_guard_compare.py).",
+   "HR = UTS #39 restriction level from Script_Extensions (ICU, Unicode 17.0) with mixed-number detection; HR+L = HR plus G3\\'s Latin rule; UTS39 = HR plus the identifier profile (Identifier_Status = Allowed, Unicode 17.0.0) (round14c_guard_compare.py, round15b_uts39_full.py).")
+
+# ---------------------------------------------------------------- new 6.12 temporal validation + prevalence; latency becomes 6.13
+rp("h2('6.12  Latency and Incremental False Positives of the Complete Pipeline (RQ5, RQ7)')", r'''h2('6.12  Currently Active Phishing URLs (RQ4)')
+p(f'To test whether the results hold on present-day phishing, we used the Phishing.Database list of phishing links that its maintainers verified as active on 26 December 2026 [38] ({FRM["rows"]:,} URLs; SHA-256 {FRM["sha256"][:16]}…; MIT licence). We removed URLs whose registrable domain occurs in the Kaggle sample ({FRM["excluded_kaggle_domain"]:,}), kept one URL per registrable domain ({FRM["unseen_registrable_domains"]:,} domains) and drew a seeded sample of {FRM["sample"]:,}. The five Kaggle-trained models of the cross-corpus experiment (same seeds, attacks and defenses) were applied to these URLs as published and with the scheme removed, because most Kaggle URLs have none (round15_fresh.py). The list contains only phishing URLs, so recall, not a false-positive rate, can be measured, and high recall here partly reflects the classifiers\' tendency to flag most URLs (Section 6.10).')
+p(f'Table «TFR» shows that the main result replicates. Under P, no α1–α4 variant of any detected URL evaded any model, so post-attack recall equals clean recall (for example RF {fr("as_is","RF","P")["recall_clean"]*100:.1f}%, HGB {fr("as_is","HGB","P")["recall_clean"]*100:.1f}%, CharCNN {fr("as_is","CharCNN","P")["recall_clean"]*100:.1f}% on URLs as published). Without defense, a selective attacker lowers recall by {min((fr(v,m,"none")["recall_clean"]-fr(v,m,"none")["recall_selective_any_a1_a4"])*100 for v in ("as_is","scheme_stripped") for m in ("RF","HGB","CharCNN")):.1f}–{max((fr(v,m,"none")["recall_clean"]-fr(v,m,"none")["recall_selective_any_a1_a4"])*100 for v in ("as_is","scheme_stripped") for m in ("RF","HGB","CharCNN")):.1f} points, mostly through IDN homoglyphs (RF ASR {fr("as_is","RF","none")["asr_a1_idn"]["asr"]*100:.2f}% for α1). Browser canonicalization again leaves α1 evasions and lowers clean recall of the scheme-stripped URLs.')
+FRT = {'as_is': 'As published', 'scheme_stripped': 'Scheme removed'}
+rows = []
+for m, c, lab in [(m, c, f'{m}, {c}') for m in ('RF', 'HGB', 'CharCNN') for c in ('none', 'browser', 'P')] + [('RF-AT', 'none', 'RF-AT (no P)'), ('HGB-AT', 'none', 'HGB-AT (no P)')]:
+    rows.append([lab] + [f'{fr(v, m, c)["recall_clean"]*100:.1f} → {fr(v, m, c)["recall_selective_any_a1_a4"]*100:.1f}' for v in FRT] + [f'{sum(fr(v, m, c)[f"asr_{a}"]["evaded"] for a in ("a1_idn", "a2_ipv4", "a3_noise", "a4_overpct")):,}' for v in FRT])
+table(['Model, defense', 'Recall as published (%)', 'Recall, scheme removed (%)', 'α1–α4 evasions, as published', 'α1–α4 evasions, scheme removed'], rows, [1300, 950, 950, 900, 900],
+      f'Table «TFR»: Kaggle-trained detectors on {FRM["sample"]:,} currently active phishing URLs with domains unseen in Kaggle (Phishing.Database, 26 Dec 2026): recall before → after a selective attacker using any of α1–α4, and total α1–α4 evasions of detected URLs, over 5 seeds. Phishing-only data: recall cannot be read as accuracy.', size=14, first_left=True)
+FP, KP, KL = 'fresh_active_phishing_2026_12_26', 'kaggle_phishing', 'kaggle_legitimate'
+p(f'**How common are these obfuscations today?** Applying each module of P alone to all {pv(FP,"n")} if False else PV[FP]["n"]:,} active phishing URLs (round15c_prevalence.py), P changes only {PV[FP]["P"]["k"]} of them ({PV[FP]["P"]["rate"]*100:.2f}%; Kaggle phishing {PV[KP]["P"]["rate"]*100:.2f}%, Kaggle legitimate {PV[KL]["P"]["rate"]*100:.2f}%): IDN decoding and folding {PV[FP]["M2"]["k"]}, zero-width and slash removal {PV[FP]["M3"]["k"]}, unreserved percent-decoding {PV[FP]["M1"]["k"]} and alternative IPv4 forms {PV[FP]["M4"]["k"]}, although {PV[FP]["dotted_quad_ipv4_host"]["rate"]*100:.1f}% of the URLs use a plain dotted-quad IPv4 host and {PV[FP]["punycode_host"]["k"]} use a Punycode host. On the 10,000-URL sample the deployed guards flag at most {max(gcv("fresh_phishing", r, rep)["flagged"] for r, rep in (("G1","folded"),("G2","folded"),("G3","unfolded")))} URLs. The obfuscation families that P inverts are therefore rare in current phishing: P is inexpensive insurance against an easy evasion that attackers could adopt, not a defense against a common present-day tactic.')
+h2('6.13  Latency and Incremental False Positives of the Complete Pipeline (RQ5, RQ7)')''')
+s = s.replace('{pv(FP,"n")} if False else PV[FP]["n"]:,}', '{PV[FP]["n"]:,}')
+
+# ---------------------------------------------------------------- limitations / RQ / conclusion
+rp("G3 is inspired by, but does not conform to, UTS #39; the closer HR baseline still omits identifier profiles.')",
+   "G3 is inspired by, but does not conform to, UTS #39; the complete UTS39 baseline gives the same attack coverage, but whole-script confusables are not checked.')")
+rp("bullet('**Detection versus ASR:**", "bullet(f'**Prevalence:** The obfuscations that P inverts occur in only {PV[\"fresh_active_phishing_2026_12_26\"][\"P\"][\"rate\"]*100:.2f}% of currently active phishing URLs (Section 6.12), so P\\'s present-day benefit is small; its value is in removing a cheap evasion before attackers adopt it.')\nbullet('**Detection versus ASR:**")
+rp("a source-independent, verified-benign multilingual sample and a fully conforming UTS #39 implementation with identifier profiles;", "a source-independent, verified-benign multilingual sample and whole-script confusable detection;")
+rp("but only a restriction on IPA-type Latin letters catches most out-of-table look-alikes;", "but only a restriction on IPA-type Latin letters, which the identifier profile of UTS #39 provides, catches most out-of-table look-alikes;")
+rp("Because P only neutralizes obfuscations, post-attack detection under P equals the detector\\'s clean recall.",
+   "Because P only neutralizes obfuscations, post-attack detection under P equals the detector\\'s clean recall; this also holds on currently active phishing URLs, in which, however, these obfuscations are rare.")
+rp("**RQ4:** The pattern holds on two further corpora, on unseen domains and for a character-level CNN, although transfer itself sharply reduces accuracy.",
+   "**RQ4:** The pattern holds on two further corpora, on unseen domains, on currently active phishing URLs and for a character-level CNN, although transfer itself sharply reduces accuracy.")
+
+# ---------------------------------------------------------------- reproducibility
+rp("the unconditional-recall re-executions and guard comparison (round14_unconditional.py,", "the temporal validation, prevalence and full UTS #39 analyses (round15_fresh.py, round15c_prevalence.py, round15b_uts39_full.py), the unconditional-recall re-executions and guard comparison (round14_unconditional.py,")
+rp("       ['Controlled guard comparison', '5 rules × 2 host representations; equivalence with guards.py checked',",
+   "       ['Currently active phishing URLs', f'{FRM[\"sample\"]:,} unseen-domain URLs, 5 seeds; prevalence on {PV[\"fresh_active_phishing_2026_12_26\"][\"n\"]:,}', 'round15_fresh.py; round15c_prevalence.py; results_round15_fresh.json; results_round15c_prevalence.json'],\n       ['Controlled guard comparison', '6 rules (incl. full UTS #39) × 2 host representations; equivalence with guards.py checked',")
+rp("'round14c_guard_compare.py; uts39_hr.js; results_round14c_guard_compare.json'],", "'round14c_guard_compare.py; round15b_uts39_full.py; uts39_hr.js; results_round15b_uts39_full.json'],")
+
+# ---------------------------------------------------------------- references
+rp("'Majestic. (2026). The Majestic Million [Dataset]. CC BY 3.0. Retrieved 6 December 2026, from https://majestic.com/reports/majestic-million',",
+   "'Majestic. (2026). The Majestic Million [Dataset]. CC BY 3.0. Retrieved 6 December 2026, from https://majestic.com/reports/majestic-million',\n 'Krog, M., Chababy, N., & Phishing.Database contributors. (2026). Phishing.Database: phishing-links-ACTIVE [Dataset], snapshot of 26 December 2026 (commit 164a3ac). MIT licence. https://github.com/Phishing-Database/Phishing.Database',")
+
+# ---------------------------------------------------------------- abstract (shorter)
+a0 = s.index("h1('Abstract')"); a1 = s.index("B.append(para('**Keywords")
+s = s[:a0] + r'''h1('Abstract')
+p(f'Lexical machine-learning phishing URL detectors can be evaded by syntactic obfuscations such as IDN homoglyphs, alternative IPv4 encodings, zero-width characters and over-percent encoding. We empirically evaluate *P*, a deterministic layer that applies standard URL canonicalization (RFC 3986, IDNA, Unicode TS #39) before feature extraction, and host-script guards that extend it; the contribution is the evaluation, not a new algorithm. After removing format artifacts from two benchmarks, we test Random Forest, gradient boosting and a character-level CNN on three corpora and on {FRM["sample"]:,} currently active phishing URLs. Without retraining, P removed all observed evasions of the four families it inverts and of four pairwise combinations, so post-attack recall equalled clean recall, while on Kaggle a selective attacker lowered undefended recall by {min(DROP_K.values()):.1f}–{max(DROP_K.values()):.1f} points; P changed at most {max_changed*100:.2f}% of clean predictions. Browser canonicalization missed IDN homoglyphs, and adversarial training raised false positives and did not reliably transfer. Look-alikes outside P\'s table still evaded it; a UTS #39-inspired guard reduced these evasions to {g3rng("a1A_adaptive")}% and flagged {gfl("G3_uts39_aligned","tranco_multilingual")} of {N_IDN:,} Tranco IDNs, {XM["ALL_IDN"]["G3_uts39_aligned"]["flagged"]} of {XM["ALL_IDN"]["n"]:,} unseen Majestic domains and {X13["ALL_IDN"]["G3_uts39_aligned"]["flagged"]} of {X13["ALL_IDN"]["n"]} Umbrella names. A controlled comparison shows that simpler guards\' high benign flag rates come mainly from confusable folding, and that the full UTS #39 profile matches that guard\'s attack coverage. Yet the targeted obfuscations occur in only {PV["fresh_active_phishing_2026_12_26"]["P"]["rate"]*100:.2f}% of active phishing URLs, and the classifiers flag most popular domains: P is inexpensive insurance, not a deployable detector.')
+''' + s[a1:]
+rp("기반 분류기는 여전히 인기 도메인의", "2026년 12월 26일 기준 활성 피싱 URL {FRM[\"sample\"]:,}개에서도 P 적용 시 회피가 관찰되지 않았으나, P가 다루는 난독화는 활성 피싱 URL의 {PV[\"fresh_active_phishing_2026_12_26\"][\"P\"][\"rate\"]*100:.2f}%에서만 나타났다. 기반 분류기는 여전히 인기 도메인의")
+open('/home/claude/v9/build_v17.py', 'w').write(s)
+print('v17 patched')
