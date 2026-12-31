@@ -19,6 +19,7 @@ per-URL predictions, plus independent re-implementations of the statistics and a
      the fresh sample's registrable domains are identical in round15_fresh and round15b
  V12 full UTS #39 comparison: all earlier rule/set values reproduced; IdentifierStatus.txt hash recorded
  V13 prevalence of the obfuscation families in active phishing URLs recomputed (needs FRESH)
+ V14 round 16 (ESWA review) pooled rates recomputed from predictions/round16_scores.npz
  V7  (RERUN=1) re-execution of round11_analysis.py for seed 42 in a scratch directory; per-seed counts compared
 Writes results/verification_report.json and prints a summary. Exit code 1 on any mismatch.
 """
@@ -205,6 +206,42 @@ if os.path.exists(FRESHP):
         _P = _UP(mods); chk('V13_prevalence', mname, (sum(_P.canonicalize(x) != x for x in _u),), (PVJ[mname]['k'],))
 else:
     print('V13 skipped: set FRESH=/path/to/phishing-links-ACTIVE1.txt to run it')
+# V14 ------------------------------------------------------------------------------------------------------
+# Round 16 (ESWA review): pooled rates at threshold 0.5 recomputed independently from the released score archive
+_npz = os.path.join(HERE, 'predictions', 'round16_scores.npz')
+if os.path.exists(_npz):
+    Z = np.load(_npz); R16 = J('results_round16.json')['results']
+    _T4 = ['a1_idn', 'a2_ipv4', 'a3_noise', 'a4_overpct']; _T5 = _T4 + ['a5_brand']
+    def _pref(st, sd): return f'{st}|{sd}' if st in ('kaggle', 'phi_within') else f'cross|{sd}|{st}'
+    def _flag(pre, part, m, d, extra=''):
+        r = Z[f'{pre}|{part}{extra}|{m}|raw'].astype(np.float64); p = Z[f'{pre}|{part}{extra}|{m}|P'].astype(np.float64)
+        s_ = r if d == 'none' else (p if d in ('P', 'P+G3') else np.maximum(r, p))
+        return s_ >= 0.5
+    for st in ('kaggle', 'phi_within', 'external', 'cross_phi', 'fresh'):
+        for m in ('RF', 'HGB', 'CharCNN', 'RF-AT', 'HGB-AT', 'RF-ATb', 'HGB-ATb'):
+            for d in ('none', 'P', 'OR', 'P+G3', 'OR+G3'):
+                acc = {}
+                for sd in (42, 123, 456, 789, 2024):
+                    pre = _pref(st, sd); y = Z[f'{pre}|y']; g3 = Z[f'{pre}|g3']
+                    fc = _flag(pre, 'clean', m, d) | (g3 if d.endswith('G3') else False)
+                    acc.setdefault('clean_recall', []).append(fc[y == 1]); acc.setdefault('fpr', []).append(fc[y == 0])
+                    det0 = fc[y == 1]; ev = np.zeros(det0.shape, bool)
+                    for a in _T5:
+                        fa = _flag(pre, f'atk|{a}', m, d) | (Z[f'{pre}|g3atk|{a}'] if d.endswith('G3') else False); app = Z[f'{pre}|app|{a}']
+                        acc.setdefault(f'blind_{a}', []).append(np.where(app, fa, det0))
+                        if a in _T4: ev |= app & det0 & ~fa
+                    acc.setdefault('selective_recall', []).append(det0 & ~ev)
+                    for k in ('a1_idn', 'a1A_adaptive'):
+                        if f'{pre}|bl|{k}|app' in Z:
+                            ok = Z[f'{pre}|bl|{k}|app']; fb = _flag(pre, f'bl|{k}', m, d) | (Z[f'{pre}|bl|{k}|g3'] if d.endswith('G3') else False)
+                            acc.setdefault(f'lookalike_{k}', []).append(fb[ok])
+                ref = R16[st][m]['0.5'][d]
+                for k, v in acc.items():
+                    if k not in ref: continue
+                    got = float(np.concatenate(v).mean())
+                    chk('V14_round16', f'{st}/{m}/{d}/{k}', (round(got, 9),), (round(ref[k]['v'], 9),))
+else:
+    print('V14 skipped: predictions/round16_scores.npz not found')
 REP['summary'] = {k: {'checked': v['checked'], 'mismatches': len(v['mismatches'])} for k, v in REP.items() if isinstance(v, dict) and 'checked' in v}
 json.dump(REP, open(os.path.join(HERE, 'results', 'verification_report.json'), 'w'), indent=1, default=float)
 for k, v in REP['summary'].items(): print(f'{k:22s} checked {v["checked"]:5d}  mismatches {v["mismatches"]}')

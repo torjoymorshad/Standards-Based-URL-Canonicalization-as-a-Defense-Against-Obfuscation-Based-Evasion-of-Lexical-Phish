@@ -1,0 +1,36 @@
+[     1s] kaggle 50000 external 11429 unseen 8766
+[     2s] phiusiil {'sha256': 'a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6', 'rows_dedup': 235370, 'phishing': 100520, 'legitimate': 134850, 'format_raw': {0: {'https': 1.0, 'www': 1.0, 'bare_homepage': 1.0, 'mean_len': 27.228609566184648}, 1: {'https': 0.48632113012335854, 'www': 0.415041782729805, 'bare_homepage': 0.7164046955829686, 'mean_len': 46.22143851969757}}, 'format_rule_f1_raw': 0.9968714604342034, 'sample': 19953, 'sample_phishing': 9953, 'format_rule_f1_stripped': 0.4391123657178703, 'format_stripped': {0: {'https': 0.0, 'www': 0.0, 'bare_homepage': 0.0, 'mean_len': 15.2323}, 1: {'https': 0.0, 'www': 0.0, 'bare_homepage': 0.0, 'mean_len': 36.99718677785592}}, 'domain_overlap_with_kaggle': 863, 'phishing_domains_unseen_in_kaggle': 9347}
+[     3s] mix corpus {'n': 80643, 'phishing': 39950, 'by_source': {'external': {'size': 10984, 'sum': 5270}, 'kaggle': {'size': 49737, 'sum': 24737}, 'phiusiil': {'size': 19922, 'sum': 9943}}}
+[     5s] brand look-alikes {'brands': 15428, 'mixed_in_table': 15225, 'mixed_out_of_table': 15112, 'whole_script': 1849}
+[     5s] real punycode phishing URLs 34
+[   209s]   trained models {'n_train': 28358, 'aug_phish': 53263, 'aug_benign': 55435, 'AT': {'phishing': 67314, 'benign': 14307}, 'ATb': {'phishing': 67314, 'benign': 69742}, 'cnn_s': 78.23025345802307}
+[   291s]   scored block of 13885 URLs in 81s
+[   343s] kaggle_val|42 done
+[   579s]   scored block of 26032 URLs in 96s
+[   664s]   scored block of 10000 URLs in 43s
+[   664s] mix|42 done
+[   861s]   trained models {'n_train': 27849, 'aug_phish': 52183, 'aug_benign': 54415, 'AT': {'phishing': 65951, 'benign': 14081}, 'ATb': {'phishing': 65951, 'benign': 68496}, 'cnn_s': 77.34854888916016}
+[   948s]   scored block of 15130 URLs in 86s
+[  1000s] kaggle_val|123 done
+[  1225s]   scored block of 23469 URLs in 85s
+[  1308s]   scored block of 10000 URLs in 42s
+[  1309s] mix|123 done
+[  1510s]   trained models {'n_train': 27849, 'aug_phish': 54388, 'aug_benign': 52342, 'AT': {'phishing': 68717, 'benign': 13520}, 'ATb': {'phishing': 68717, 'benign': 65862}, 'cnn_s': 76.04953074455261}
+[  1598s]   scored block of 14716 URLs in 87s
+[  1651s] kaggle_val|456 done
+[  1891s]   scored block of 23456 URLs in 91s
+[  1980s]   scored block of 10000 URLs in 44s
+[  1980s] mix|456 done
+[  2195s]   trained models {'n_train': 27240, 'aug_phish': 53824, 'aug_benign': 50457, 'AT': {'phishing': 68023, 'benign': 13041}, 'ATb': {'phishing': 68023, 'benign': 63498}, 'cnn_s': 78.63736510276794}
+[  2290s]   scored block of 15865 URLs in 95s
+[  2345s] kaggle_val|789 done
+[  2587s]   scored block of 23699 URLs in 88s
+[  2671s]   scored block of 10000 URLs in 42s
+[  2671s] mix|789 done
+[  2876s]   trained models {'n_train': 28867, 'aug_phish': 54020, 'aug_benign': 56297, 'AT': {'phishing': 68295, 'benign': 14592}, 'ATb': {'phishing': 68295, 'benign': 70889}, 'cnn_s': 77.70796155929565}
+[  2957s]   scored block of 13878 URLs in 80s
+[  3009s] kaggle_val|2024 done
+[  3248s]   scored block of 24296 URLs in 91s
+[  3334s]   scored block of 10000 URLs in 43s
+[  3335s] mix|2024 done
+[  3335s] all done

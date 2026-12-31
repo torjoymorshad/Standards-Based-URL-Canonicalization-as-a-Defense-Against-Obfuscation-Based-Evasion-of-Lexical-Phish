@@ -155,13 +155,13 @@ arr = {}
 for k, v in D.items():
     blks = {'': v} if not k.startswith('cross') else {f'|{b}': v[b] for b in ('external', 'cross_phi', 'fresh')}
     for suf, S in blks.items():
-        for (m, r), p in S['clean'].items(): arr[f'{k}{suf}|clean|{m}|{r}'] = p.astype(np.float16)
+        for (m, r), p in S['clean'].items(): arr[f'{k}{suf}|clean|{m}|{r}'] = p.astype(np.float32)
         for a in T5:
-            for (m, r), p in S['atk'][a].items(): arr[f'{k}{suf}|atk|{a}|{m}|{r}'] = p.astype(np.float16)
+            for (m, r), p in S['atk'][a].items(): arr[f'{k}{suf}|atk|{a}|{m}|{r}'] = p.astype(np.float32)
             arr[f'{k}{suf}|app|{a}'] = S['app'][a]; arr[f'{k}{suf}|g3atk|{a}'] = S['g3_atk'][a]
         arr[f'{k}{suf}|y'] = S['y'].astype(np.int8); arr[f'{k}{suf}|g3'] = S['g3_clean']
         for kk, vv in S.get('bl', {}).items():
             arr[f'{k}{suf}|bl|{kk}|app'] = vv['app']; arr[f'{k}{suf}|bl|{kk}|g3'] = vv['g3']
-            for (m, r), p in vv['p'].items(): arr[f'{k}{suf}|bl|{kk}|{m}|{r}'] = p.astype(np.float16)
+            for (m, r), p in vv['p'].items(): arr[f'{k}{suf}|bl|{kk}|{m}|{r}'] = p.astype(np.float32)
 np.savez_compressed(os.path.join(HERE, 'predictions', 'round16_scores.npz'), **arr)
 print('written')

@@ -64,4 +64,13 @@ python3 round16_summarise.py      # metrics and domain-clustered bootstrap CIs -
 python3 round16b_pfull_a1A.py     # full Unicode 17.0.0 confusables table (unicode/confusables-17.0.0.txt) -> results/results_round16b_pfull.json
 ```
 
-predictions/round16_scores.npz holds every score and flag behind results_round16.json (float16). These numbers are not yet covered by verify_all.py.
+predictions/round16_scores.npz holds every score and flag behind results_round16.json (float32); verify_all.py (V14) recomputes all pooled rates at 0.5 from it (1,645 checks).
+
+## Round 17 (second review, January 2027)
+
+Mixed-source detector, brand look-alikes (including whole-script spoofs), real Punycode phishing, validation-split thresholds and the post-hoc ORm rule:
+
+```
+python3 round17_strong_realistic.py   # about 55 min on 2 vCPU; writes results/round17_ckpt.pkl (not in the repository)
+python3 round17_summarise.py          # -> results/results_round17.json
+```
