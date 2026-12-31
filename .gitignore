@@ -1,7 +1,9 @@
 __pycache__/
 *.pyc
-data/
+data/raw/
+data/env.sh
 *.csv
 !predictions/*.csv.gz
 !predictions/round13_external_idn_names.csv
 !predictions/round13b_majestic_idn_names.csv
+!data/**/*.csv

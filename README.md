@@ -68,6 +68,7 @@ The data files are not included in full: download the source datasets as describ
 | predictions/sampled_dataset_v8.csv.gz | The 50,000 sampled Kaggle URLs with labels and domain keys (row index = url_idx) |
 
 ## Reproduce
+0. **Data:** all datasets with an open licence are bundled in `data/` (see `data/README.md`). Run `bash data/unpack.sh && source data/env.sh` to decompress them, verify their checksums and set the paths. Full Tranco and Umbrella lists are not bundled; download Tranco list Y82ZG from tranco-list.eu if you need the exact random samples.
 1. Kaggle "Phishing Site URLs" (phishing_site_urls.csv; licence: Open Database License / DbCL 1.0);
    optional external corpus: Hannousse & Yahiouche "Web page phishing detection" (dataset_phishing.csv, CC BY 4.0).
    Set KAGGLE / EXTERNAL paths at the top of run_experiments_v9.py. SHA-256 checksums are in results_v9.json.
