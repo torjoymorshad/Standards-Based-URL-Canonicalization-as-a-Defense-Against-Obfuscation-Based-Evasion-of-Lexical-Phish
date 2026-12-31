@@ -1,0 +1,175 @@
+{
+ "per_seed": {
+  "42": {
+   "modified": 6919,
+   "reverted_Pfull": 6243,
+   "reverted_P": 0
+  },
+  "123": {
+   "modified": 6834,
+   "reverted_Pfull": 6144,
+   "reverted_P": 0
+  },
+  "456": {
+   "modified": 6940,
+   "reverted_Pfull": 6259,
+   "reverted_P": 0
+  },
+  "789": {
+   "modified": 6915,
+   "reverted_Pfull": 6227,
+   "reverted_P": 0
+  },
+  "2024": {
+   "modified": 7065,
+   "reverted_Pfull": 6333,
+   "reverted_P": 0
+  }
+ },
+ "total": [
+  34673,
+  31206,
+  0
+ ],
+ "benign_idn_changed_vs_P": {
+  "tranco_idn": {
+   "n": 1483,
+   "changed": 945,
+   "examples": [
+    [
+     "xn--l3ca4b6dsc1b.com",
+     "เย็ดดิ.com",
+     "เย็คคิ.com"
+    ],
+    [
+     "xn--18-3qi3cza3b2a2dxc4b9a.com",
+     "ดูหนัง18ฟรี.com",
+     "คูหนัง18ฟรี.com"
+    ],
+    [
+     "xn--ngstr-lra8j.com",
+     "ångströ.com",
+     "ångstrة.com"
+    ],
+    [
+     "xn--mgbkt9eckr.net",
+     "نسوانجي.net",
+     "نسوlنجى.net"
+    ],
+    [
+     "xn----ztbcbceder.net",
+     "pyc-пopнo.net",
+     "pyc-πopʜo.net"
+    ],
+    [
+     "xn--42cah7d0cxcvbbb9x.com",
+     "ทองคําราคา.com",
+     "ฑองค̊าราคา.com"
+    ],
+    [
+     "xn--72caa3cygoc0d9c.com",
+     "หีเด้งงง.com",
+     "หีเค้งงง.com"
+    ],
+    [
+     "xn--88-lqix0ea5a7kua2b8lc3gd.com",
+     "หนังเอ็กเด็ด88.com",
+     "หนังเอ็กเค็ค88.com"
+    ]
+   ]
+  },
+  "majestic_idn": {
+   "n": 1120,
+   "changed": 849,
+   "examples": [
+    [
+     "xn--80aicbxujsm.xn--p1ai",
+     "aпeкcдeнт.pф",
+     "aπeĸcдeʜᴛ.pɸ"
+    ],
+    [
+     "xn--kqb-xqa.com",
+     "kqbđ.com",
+     "kqbd̵.com"
+    ],
+    [
+     "xn----7sbb3bfchl3b4c4d.xn--p1ai",
+     "yмнaя-шкoлa.pф",
+     "yʍʜaᴙ-wĸoлa.pɸ"
+    ],
+    [
+     "xn----8sbacidjolbgacye7ai4b.xn--p1ai",
+     "peйлинги-бaгaжники.pф",
+     "peйлᴎʜrᴎ-6araжʜᴎĸᴎ.pɸ"
+    ],
+    [
+     "xn--31-6kc3bfr2e.xn--p1ai",
+     "шкoлa31.pф",
+     "wĸoлa31.pɸ"
+    ],
+    [
+     "xn--90aal0bjc.xn--p1ai",
+     "бepoбp.pф",
+     "6epo6p.pɸ"
+    ],
+    [
+     "xn--n1afcq.xn--p1ai",
+     "тцco.pф",
+     "ᴛцco.pɸ"
+    ],
+    [
+     "xn--n1abdr5c.xn--p1ai",
+     "япpoф.pф",
+     "ᴙπpoɸ.pɸ"
+    ]
+   ]
+  },
+  "umbrella_idn": {
+   "n": 95,
+   "changed": 48,
+   "examples": [
+    [
+     "xn--edrectores-bd59aga.yellowpages.ca",
+     "edꙇrectorꙇes.yellowpages.ca",
+     "edirectories.yellowpages.ca"
+    ],
+    [
+     "xn----7sbbljadq4a0cgtyi.xn--p1ai",
+     "жиpaф-тeлeгpaф.pф",
+     "жᴎpaɸ-ᴛeлerpaɸ.pɸ"
+    ],
+    [
+     "xn--l-trc-events-04b.taboola.com",
+     "ıl-trc-events.taboola.com",
+     "il-trc-events.taboola.com"
+    ],
+    [
+     "xn--corprate-tpj.yellowpages.ca",
+     "corpօrate.yellowpages.ca",
+     "corporate.yellowpages.ca"
+    ],
+    [
+     "xn--80a4b.com",
+     "aф.com",
+     "aɸ.com"
+    ],
+    [
+     "xn--l3caaa2a9b4czc7gzc.com",
+     "เย็ดดสบัดด.com",
+     "เย็คคสบัคค.com"
+    ],
+    [
+     "xn--72czbsh0etbu6a7ef.com",
+     "ดูหนังดูบอล.com",
+     "คูหนังคูบอล.com"
+    ],
+    [
+     "s3.xn--72czbsh0etbu6a7ef.com",
+     "s3.ดูหนังดูบอล.com",
+     "s3.คูหนังคูบอล.com"
+    ]
+   ]
+  }
+ },
+ "table_size": 6557
+}

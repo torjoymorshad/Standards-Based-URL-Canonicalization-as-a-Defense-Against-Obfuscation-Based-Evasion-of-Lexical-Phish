@@ -53,3 +53,15 @@ FRESH=... IDSTATUS=/path/IdentifierStatus.txt python3 round15b_uts39_full.py && 
 - **Hardware, OS, Python, scikit-learn, NumPy and Node versions:**
 - **Deviations from the protocol:**
 - **Signature or e-mail confirmation:**
+
+## Round 16 (ESWA review, January 2027)
+
+Blind-attack recall, the OR rule (raw OR canonical), look-alikes of benign sites, balanced adversarial training and matched-FPR comparisons:
+
+```
+python3 round16_or_lookalike.py   # about 80 min on 2 vCPU; writes results/round16_ckpt.pkl (about 107 MB, not in the repository)
+python3 round16_summarise.py      # metrics and domain-clustered bootstrap CIs -> results/results_round16.json, predictions/round16_scores.npz
+python3 round16b_pfull_a1A.py     # full Unicode 17.0.0 confusables table (unicode/confusables-17.0.0.txt) -> results/results_round16b_pfull.json
+```
+
+predictions/round16_scores.npz holds every score and flag behind results_round16.json (float16). These numbers are not yet covered by verify_all.py.
